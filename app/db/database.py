@@ -1,6 +1,13 @@
 import sqlite3
 
-from app.db.schema import AUDIT_TABLE, FILES_TABLE, PRODUCTS_TABLE, VARIANTS_TABLE
+from app.db.schema import (
+    AUDIT_TABLE,
+    FILE_TAGS_TABLE,
+    FILES_TABLE,
+    PRODUCTS_TABLE,
+    TAGS_TABLE,
+    VARIANTS_TABLE,
+)
 
 DB_PATH = "pam.db"
 
@@ -15,6 +22,8 @@ class Database:
         self.cursor.execute(PRODUCTS_TABLE)
         self.cursor.execute(VARIANTS_TABLE)
         self.cursor.execute(AUDIT_TABLE)
+        self.cursor.execute(TAGS_TABLE)
+        self.cursor.execute(FILE_TAGS_TABLE)
         self.conn.commit()
 
     def insert_file(self, data):
@@ -39,3 +48,36 @@ class Database:
     def fetch_file_by_id(self, file_id):
         self.cursor.execute("SELECT * FROM files WHERE id=?", (file_id,))
         return self.cursor.fetchone()
+
+    def get_or_create_tag(self, name):
+        self.cursor.execute("SELECT id FROM tags WHERE name=?", (name,))
+        row = self.cursor.fetchone()
+        if row:
+            return row[0]
+        self.cursor.execute("INSERT INTO tags (name) VALUES (?)", (name,))
+        self.conn.commit()
+        return self.cursor.lastrowid
+
+    def add_file_tag(self, file_id, tag_name):
+        tag_id = self.get_or_create_tag(tag_name)
+        self.cursor.execute(
+            "INSERT OR IGNORE INTO file_tags (file_id, tag_id) VALUES (?, ?)",
+            (file_id, tag_id),
+        )
+        self.conn.commit()
+
+    def get_file_tags(self, file_id):
+        self.cursor.execute(
+            """
+            SELECT t.name FROM tags t
+            JOIN file_tags ft ON ft.tag_id = t.id
+            WHERE ft.file_id = ?
+            ORDER BY t.name
+        """,
+            (file_id,),
+        )
+        return [row[0] for row in self.cursor.fetchall()]
+
+    def get_all_tags(self):
+        self.cursor.execute("SELECT name FROM tags ORDER BY name")
+        return [row[0] for row in self.cursor.fetchall()]
