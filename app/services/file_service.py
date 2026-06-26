@@ -61,6 +61,20 @@ class FileService:
 
         self.audit.log("rename", file_id, old_path, new_path)
 
+    def bulk_rename(self, file_ids, prefix="", suffix="", numbered=False, start=1):
+        for i, file_id in enumerate(file_ids):
+            file = self._get_file(file_id)
+            if not file:
+                continue
+            old_name = file[1]
+            stem, ext = os.path.splitext(old_name)
+            if numbered:
+                new_name = f"{prefix}{stem}_{start + i}{suffix}{ext}"
+            else:
+                new_name = f"{prefix}{stem}{suffix}{ext}"
+            if new_name != old_name:
+                self.rename_file(file_id, new_name)
+
     # -------------------------
     # REJECT FILE
     # -------------------------

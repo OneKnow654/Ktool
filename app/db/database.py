@@ -49,6 +49,12 @@ class Database:
         self.cursor.execute("SELECT * FROM files WHERE id=?", (file_id,))
         return self.cursor.fetchone()
 
+    def fetch_files_by_product(self, product_name):
+        self.cursor.execute(
+            "SELECT * FROM files WHERE product_id=?", (product_name,)
+        )
+        return self.cursor.fetchall()
+
     def get_or_create_tag(self, name):
         self.cursor.execute("SELECT id FROM tags WHERE name=?", (name,))
         row = self.cursor.fetchone()
@@ -66,6 +72,22 @@ class Database:
         )
         self.conn.commit()
 
+    def remove_file_tag(self, file_id, tag_name):
+        self.cursor.execute("SELECT id FROM tags WHERE name=?", (tag_name,))
+        row = self.cursor.fetchone()
+        if not row:
+            return
+        self.cursor.execute(
+            "DELETE FROM file_tags WHERE file_id=? AND tag_id=?",
+            (file_id, row[0]),
+        )
+        self.conn.commit()
+
+    def delete_product(self, product_id):
+        self.cursor.execute("DELETE FROM variants WHERE product_id=?", (product_id,))
+        self.cursor.execute("DELETE FROM products WHERE id=?", (product_id,))
+        self.conn.commit()
+
     def get_file_tags(self, file_id):
         self.cursor.execute(
             """
@@ -81,3 +103,15 @@ class Database:
     def get_all_tags(self):
         self.cursor.execute("SELECT name FROM tags ORDER BY name")
         return [row[0] for row in self.cursor.fetchall()]
+
+    def get_files_metadata(self):
+        """Return {file_id: {tags, product, filename}} for search/filter."""
+        meta = {}
+        for row in self.fetch_all_files():
+            file_id = row[0]
+            meta[file_id] = {
+                "filename": (row[1] or "").lower(),
+                "product": (str(row[6]) if row[6] else "").lower(),
+                "tags": [t.lower() for t in self.get_file_tags(file_id)],
+            }
+        return meta

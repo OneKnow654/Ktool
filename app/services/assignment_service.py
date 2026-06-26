@@ -18,7 +18,10 @@ class AssignmentService:
         old_path = file[3]
         filename = file[1]
 
-        target_folder = f"./storage/organized/{product}/{variant}"
+        if variant:
+            target_folder = f"./storage/organized/{product}/{variant}"
+        else:
+            target_folder = f"./storage/organized/{product}"
         os.makedirs(target_folder, exist_ok=True)
 
         new_path = os.path.join(target_folder, filename)
@@ -36,6 +39,36 @@ class AssignmentService:
         self.db.conn.commit()
 
         self.audit.log("assign", file_id, old_path, new_path)
+
+    def unassign(self, file_id):
+        file = self._get_file(file_id)
+        if not file:
+            return
+
+        old_path = file[3]
+        filename = file[1]
+        product = file[6]
+        variant = file[7]
+
+        target_folder = "./storage/raw_uploads"
+        os.makedirs(target_folder, exist_ok=True)
+        new_path = os.path.join(target_folder, filename)
+
+        if os.path.normpath(old_path) != os.path.normpath(new_path):
+            shutil.move(old_path, new_path)
+
+        self.db.cursor.execute(
+            """
+            UPDATE files
+            SET product_id=NULL, variant_id=NULL, current_path=?, status=?
+            WHERE id=?
+        """,
+            (new_path, "unassigned", file_id),
+        )
+        self.db.conn.commit()
+
+        audit_old = f"{old_path}|{product or ''}|{variant or ''}"
+        self.audit.log("unassign", file_id, audit_old, new_path)
 
     # -------------------------
     # BULK ASSIGN (future-ready)
