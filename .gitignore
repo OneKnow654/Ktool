@@ -1,2 +1,5 @@
 *.db
 **__pycache__
+storage
+*.txt
+*.sh

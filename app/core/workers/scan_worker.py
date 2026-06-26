@@ -1,4 +1,5 @@
 from app.core.scanner import FolderScanner
+from app.db.database import Database
 from PySide6.QtCore import QThread, Signal
 
 
@@ -12,7 +13,8 @@ class ScanWorker(QThread):
         self.folder = folder
 
     def run(self):
-        scanner = FolderScanner(self.db)
+        db = Database()
+        scanner = FolderScanner(db)
 
         scanner.scan_folder(self.folder)
 
