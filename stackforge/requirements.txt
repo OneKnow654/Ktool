@@ -1,0 +1,6 @@
+rich>=14.0.0
+typer>=0.16.0
+packaging>=25.0
+tomlkit>=0.13.2
+pyyaml>=6.0.2
+InquirerPy=0.3.4
