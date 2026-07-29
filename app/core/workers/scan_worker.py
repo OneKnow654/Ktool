@@ -7,9 +7,8 @@ class ScanWorker(QThread):
     progress = Signal(int)
     done = Signal()
 
-    def __init__(self, db, folder):
+    def __init__(self, folder):
         super().__init__()
-        self.db = db
         self.folder = folder
 
     def run(self):

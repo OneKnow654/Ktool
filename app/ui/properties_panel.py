@@ -126,14 +126,6 @@ class PropertiesPanel(QWidget):
         self.actions_hint = QLabel("Actions apply to all selected images.")
         actions_layout.addWidget(self.actions_hint)
 
-        tag_create_row = QHBoxLayout()
-        self.tag_input = QLineEdit()
-        self.tag_input.setPlaceholderText("Create new tag...")
-        self.tag_create_btn = QPushButton("Add Tag")
-        tag_create_row.addWidget(self.tag_input)
-        tag_create_row.addWidget(self.tag_create_btn)
-        actions_layout.addLayout(tag_create_row)
-
         tag_apply_row = QHBoxLayout()
         self.tag_picker = QComboBox()
         self.tag_picker.addItem("Select existing tag...")
@@ -181,8 +173,6 @@ class PropertiesPanel(QWidget):
         self.rename_btn.clicked.connect(self._on_rename)
         self.rename_input.returnPressed.connect(self._on_rename)
         self.bulk_rename_btn.clicked.connect(self._on_bulk_rename)
-        self.tag_create_btn.clicked.connect(self._on_create_tag)
-        self.tag_input.returnPressed.connect(self._on_create_tag)
         self.tag_apply_btn.clicked.connect(self._on_apply_existing_tag)
         self.tag_remove_btn.clicked.connect(self._on_remove_tag)
         self.product_combo.currentIndexChanged.connect(self._on_product_changed)
@@ -228,11 +218,28 @@ class PropertiesPanel(QWidget):
         delete_form.addRow(self.delete_product_btn)
         layout.addWidget(delete_group)
 
+        tag_group = QGroupBox("Tag Management")
+        tag_form = QFormLayout(tag_group)
+
+        self.tag_input = QLineEdit()
+        self.tag_input.setPlaceholderText("Create new tag...")
+        self.tag_create_btn = QPushButton("Add Tag")
+
+        tag_row = QHBoxLayout()
+        tag_row.addWidget(self.tag_input)
+        tag_row.addWidget(self.tag_create_btn)
+
+        tag_form.addRow(tag_row)
+
+        layout.addWidget(tag_group)
+
         layout.addStretch()
 
         self.create_product_btn.clicked.connect(self._on_create_product)
         self.delete_product_btn.clicked.connect(self._on_delete_product)
         self.theme_combo.currentTextChanged.connect(self._on_theme_changed)
+        self.tag_create_btn.clicked.connect(self._on_create_tag)
+        self.tag_input.returnPressed.connect(self._on_create_tag)
 
     def set_theme(self, theme_name: str):
         idx = self.theme_combo.findText(theme_name)

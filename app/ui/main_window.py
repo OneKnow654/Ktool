@@ -351,7 +351,7 @@ class MainWindow(QMainWindow):
         reply = QMessageBox.question(
             self,
             "Delete Product",
-            f"Delete product \"{product[1]}\"?\n"
+            f'Delete product "{product[1]}"?\n'
             f"All assigned images will be moved to raw_uploads.",
             QMessageBox.Yes | QMessageBox.No,
         )
